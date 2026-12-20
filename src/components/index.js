@@ -1,27 +1,12 @@
-import { EarthCanvas, BallCanvas, ComputersCanvas, StarsCanvas } from './canvas';
-import Hero from "./Hero";
-import Navbar from "./Navbar";
-import About from "./About";
-import Tech from "./Tech";
-import Experience from "./Experience";
-import Works from "./Works";
-import Feedbacks from "./Feedbacks";
-import Contact from "./Contact";
-import CanvasLoader from "./Loader";
-
-
-export {
-  Hero,
-  Navbar,
-  About,
-  Tech,
-  Experience,
-  Works,
-  Feedbacks,
-  Contact,
-  CanvasLoader,
-  EarthCanvas, 
-  BallCanvas, 
-  ComputersCanvas, 
-  StarsCanvas
-};
+export { default as Navbar } from "./Navbar";
+export { default as Hero } from "./Hero";
+export { default as Services } from "./Services";
+export { default as CaseStudy } from "./CaseStudy";
+export { default as Projects } from "./Projects";
+export { default as MissionControl } from "./MissionControl";
+export { default as Process } from "./Process";
+export { default as About } from "./About";
+export { default as Faq } from "./Faq";
+export { default as Contact } from "./Contact";
+export { default as Footer } from "./Footer";
+export { default as CommandPalette } from "./CommandPalette";

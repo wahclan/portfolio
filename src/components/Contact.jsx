@@ -1,156 +1,170 @@
-import React, { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import emailjs from "@emailjs/browser";
 
-import { styles } from "../styles";
-import { EarthCanvas } from "./canvas";
 import { SectionWrapper } from "../hoc";
-import { slideIn } from "../utils/motion";
+import { profile } from "../constants";
+import { fadeIn } from "../utils/motion";
+import { OPEN_FORM_EVENT, PREFILL_EVENT } from "../utils/prefill";
+import SectionHeading from "./ui/SectionHeading";
+import ContactForm from "./contact/ContactForm";
+import { FORMS, findForm } from "./contact/forms";
 
+// Links like /#contact/audit open a specific form.
+const formFromHash = () => {
+  const m = window.location.hash.match(/^#contact\/([a-z]+)/);
+  return m && FORMS.some((f) => f.id === m[1]) ? m[1] : null;
+};
 
 const Contact = () => {
-  const formRef = useRef();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [active, setActive] = useState(() => (typeof window !== "undefined" && formFromHash()) || "quote");
+  const [prefill, setPrefill] = useState(null);
+  const tabs = useRef({});
+  const form = findForm(active);
 
-  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    if (formFromHash()) {
+      setTimeout(() => document.getElementById("contact")?.scrollIntoView(), 400);
+    }
+    const onPrefill = (e) => {
+      setActive("quote");
+      setPrefill({ values: { type: e.detail.type }, at: Date.now() });
+    };
+    const onOpen = (e) => setActive(findForm(e.detail.form).id);
+    const onHash = () => {
+      const id = formFromHash();
+      if (id) {
+        setActive(id);
+        document.getElementById("contact")?.scrollIntoView();
+      }
+    };
+    window.addEventListener(PREFILL_EVENT, onPrefill);
+    window.addEventListener(OPEN_FORM_EVENT, onOpen);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      window.removeEventListener(PREFILL_EVENT, onPrefill);
+      window.removeEventListener(OPEN_FORM_EVENT, onOpen);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, []);
 
-  const handleChange = (e) => {
-    const { target } = e;
-    const { name, value } = target;
-
-    setForm({
-      ...form,
-      [name]: value,
-    });
+  const select = (id, focus = false) => {
+    setActive(id);
+    setPrefill(null);
+    try {
+      window.history.replaceState(null, "", `#contact/${id}`);
+    } catch {
+      /* ignore */
+    }
+    if (focus) tabs.current[id]?.focus();
   };
 
-  const handleSubmit = (e) => {
+  const onKey = (e) => {
+    const i = FORMS.findIndex((f) => f.id === active);
+    const n = FORMS.length;
+    const map = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    let next = null;
+    if (map[e.key] !== undefined) next = (i + map[e.key] + n) % n;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = n - 1;
+    if (next === null) return;
     e.preventDefault();
-    setLoading(true);
-
-    emailjs
-      .send(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
-        {
-          from_name: form.name,
-          to_name: "Samir Mubituzzaman",
-          from_email: form.email,
-          to_email: "samirmmubituzzaman5@gmail.com",
-          message: form.message,
-        },
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
-      )
-      .then(
-        () => {
-          setLoading(false);
-          alert("Thank you. I will get back to you as soon as possible.");
-
-          setForm({
-            name: "",
-            email: "",
-            message: "",
-          });
-        },
-        (error) => {
-          setLoading(false);
-          console.error(error);
-
-          alert("Ahh, something went wrong. Please try again.");
-        }
-      );
+    select(FORMS[next].id, true);
   };
 
   return (
-    <div
-      className={`xl:mt-12 flex xl:flex-row flex-col-reverse gap-10 overflow-hidden`}
-    >
-      
-      <motion.div
-        variants={slideIn("left", "tween", 0.2, 1)}
-        className='flex-[0.75] bg-black-100 p-8 rounded-2xl'
-      >
-        <p className={styles.sectionSubText}>Get in touch</p>
-        <h3 className={styles.sectionHeadText}>Contact.</h3>
+    <>
+      <SectionHeading
+        index='08'
+        label='Open a channel'
+        title='Choose your transmission'
+        intro='Five ways to get in touch, each asking only what I need for that kind of request. Drafts save on your device as you type.'
+      />
 
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className='mt-12 flex flex-col gap-8'
-        >
-          <label className='flex flex-col'>
-            <span className='text-white font-medium mb-4'>Your Name</span>
-            <input
-              type='text'
-              name='name'
-              value={form.name}
-              onChange={handleChange}
-              placeholder="What's your Full name ?"
-              className='bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium'
-            />
-          </label>
-          <label className='flex flex-col'>
-            <span className='text-white font-medium mb-4'>Your email</span>
-            <input
-              type='email'
-              name='email'
-              value={form.email}
-              onChange={handleChange}
-              placeholder="What's your email address?"
-              className='bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium'
-            />
-          </label>
-          <label className='flex flex-col'>
-            <span className='text-white font-medium mb-4'>Your Message</span>
-            <textarea
-              rows={7}
-              name='message'
-              value={form.message}
-              onChange={handleChange}
-              placeholder='What is your message ?'
-              className='bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium'
-            />
-          </label>
-          <a href="https://www.linkedin.com/in/samir-mubituzzaman-532350237/" target="_blank" rel="noopener noreferrer">
-      <button type="button"
-      
-      >
-<svg
-  class="w-6 h-6 text-blue-500 fill-current"
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 448 512">
-  <path
-    d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"
-  ></path>
-</svg>
-</button>
-
-</a>
-          <button
-            type='submit'
-            className='bg-tertiary py-3 px-8 rounded-xl outline-none w-fit text-white font-bold shadow-md shadow-primary'
+      <div className='mt-12 grid gap-8 lg:grid-cols-[320px_1fr]'>
+        <motion.div variants={fadeIn("right", "spring", 0.1, 0.8)} className='flex min-w-0 flex-col gap-6'>
+          <div
+            role='tablist'
+            aria-label='Contact forms'
+            aria-orientation='vertical'
+            onKeyDown={onKey}
+            className='-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0'
           >
-            {loading ? "Sending..." : "Send"}
-            
-          </button>
-          
-        </form>
-      
-      </motion.div>
+            {FORMS.map((f) => {
+              const on = f.id === active;
+              return (
+                <button
+                  key={f.id}
+                  ref={(el) => (tabs.current[f.id] = el)}
+                  role='tab'
+                  id={`tab-${f.id}`}
+                  aria-selected={on}
+                  aria-controls='contact-panel'
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => select(f.id)}
+                  className={`group relative min-w-[220px] shrink-0 rounded-2xl border p-4 text-left transition lg:min-w-0 ${
+                    on ? "border-cyan/60 bg-cyan/[0.08] shadow-glow" : "glass border-line hover:border-cyan/40"
+                  }`}
+                >
+                  <span className='flex items-center gap-3'>
+                    <span
+                      aria-hidden='true'
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border font-mono text-[15px] ${
+                        on ? "border-cyan text-cyan" : "border-line text-muted group-hover:text-cyan"
+                      }`}
+                    >
+                      {f.icon}
+                    </span>
+                    <span>
+                      <span className='block font-semibold text-ink'>{f.title}</span>
+                      <span aria-hidden='true' className='block font-mono text-[10px] tracking-[0.2em] text-muted'>
+                        {f.code}
+                      </span>
+                    </span>
+                  </span>
+                  <span className='mt-2 block text-[13px] leading-[1.5] text-muted'>{f.blurb}</span>
+                </button>
+              );
+            })}
+          </div>
 
-      <motion.div
-        variants={slideIn("right", "tween", 0.2, 1)}
-        className='xl:flex-1 xl:h-auto md:h-[550px] h-[350px]'
-      >
-        <EarthCanvas />
-      </motion.div>
+          <dl className='glass hidden space-y-4 rounded-2xl p-5 lg:block'>
+            <div>
+              <dt className='font-mono text-[11px] uppercase tracking-[0.2em] text-muted'>Direct line</dt>
+              <dd className='mt-1'>
+                <a href={`mailto:${profile.email}`} className='text-ink underline decoration-cyan/50 underline-offset-4 [overflow-wrap:anywhere] hover:decoration-cyan'>
+                  {profile.email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className='font-mono text-[11px] uppercase tracking-[0.2em] text-muted'>Base</dt>
+              <dd className='mt-1 text-ink'>{profile.location} · remote anywhere</dd>
+            </div>
+            <div>
+              <dt className='font-mono text-[11px] uppercase tracking-[0.2em] text-muted'>Reply time</dt>
+              <dd className='mt-1 text-ink'>Usually within one business day</dd>
+            </div>
+          </dl>
+        </motion.div>
 
-    </div>
-  
+        <motion.div
+          variants={fadeIn("left", "spring", 0.2, 0.8)}
+          id='contact-panel'
+          role='tabpanel'
+          aria-labelledby={`tab-${form.id}`}
+          className='glass beam-border relative min-w-0 rounded-3xl p-5 sm:p-9'
+        >
+          <ContactForm key={form.id} form={form} prefill={form.id === "quote" ? prefill : null} />
+        </motion.div>
+      </div>
+
+      <p className='mt-8 text-center text-[15px] text-muted lg:hidden'>
+        Prefer email?{" "}
+        <a href={`mailto:${profile.email}`} className='text-ink underline underline-offset-4 [overflow-wrap:anywhere]'>
+          {profile.email}
+        </a>
+      </p>
+    </>
   );
 };
 

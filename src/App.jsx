@@ -1,27 +1,67 @@
-import { BrowserRouter } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
 
-import { About, Contact, Experience, Feedbacks, Hero, Navbar, Tech, Works, StarsCanvas } from "./components";
+import {
+  About,
+  CaseStudy,
+  CommandPalette,
+  Contact,
+  Faq,
+  Footer,
+  Hero,
+  MissionControl,
+  Navbar,
+  Process,
+  Projects,
+  Services,
+} from "./components";
+import Universe from "./components/three/Universe";
+import ScrollProgress from "./components/ui/ScrollProgress";
+import BootSequence from "./components/fx/BootSequence";
+import CursorGlow from "./components/fx/CursorGlow";
+import SideHud from "./components/fx/SideHud";
 
 const App = () => {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
   return (
-    <BrowserRouter>
-      <div className='relative z-0 bg-primary'>
-        <div className='bg-hero-pattern bg-cover bg-no-repeat bg-center'>
-          <Navbar />
-          <Hero />
-        </div>
+    <>
+      <a href='#main' className='skip-link'>
+        Skip to content
+      </a>
+      <Universe />
+      <BootSequence />
+      <ScrollProgress />
+      <CursorGlow />
+      <Navbar onOpenPalette={() => setPaletteOpen(true)} />
+      <SideHud />
+      <main id='main' tabIndex={-1} className='overflow-x-clip outline-none'>
+        <Hero />
+        <Services />
+        <CaseStudy />
+        <Projects />
+        <MissionControl />
+        <Process />
         <About />
-        <Experience />
-        <Tech />
-        <Works />
-        <Feedbacks />
-        <div className='relative z-0'>
-          <Contact />
-          <StarsCanvas />
-        </div>
-      </div>
-    </BrowserRouter>
+        <Faq />
+        <Contact />
+      </main>
+      <Footer />
+      <CommandPalette open={paletteOpen} onClose={closePalette} />
+    </>
   );
-}
+};
 
 export default App;
