@@ -97,7 +97,7 @@ const Hero = () => {
             </span>
           )}
           <span className='font-mono text-[12px] text-muted'>
-            43.85° N, 79.02° W · Ajax, ON · <time>{time}</time> ET
+          Durham region, ON · <time>{time}</time> ET
           </span>
         </motion.div>
 
