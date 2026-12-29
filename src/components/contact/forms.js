@@ -1,4 +1,4 @@
-import { budgets, projectTypes, timelines } from "../../constants";
+import { timelines } from "../../constants";
 
 // Every contact form is described as data. The engine in ContactForm.jsx renders,
 // validates, saves drafts and sends them. Add a field or a whole form here.
@@ -15,64 +15,49 @@ export const FORMS = [
   {
     id: "quote",
     code: "TX-01",
-    title: "Project quote",
-    blurb: "A new website or web app. Four quick steps.",
+    title: "Get a quote",
+    blurb: "Pick a package, see your estimate.",
     icon: "◆",
     steps: [
+      {
+        title: "Package",
+        fields: [
+          { name: "package", label: "Choose a package", type: "package", required: true },
+          { name: "care", label: "Monthly care plan", type: "care", required: true },
+          { name: "extras", label: "Add-ons", type: "addons" },
+        ],
+      },
       {
         title: "You",
         fields: [
           ...you,
-          { name: "company", label: "Company or organization", type: "text", autoComplete: "organization" },
+          { name: "company", label: "Business name", type: "text", autoComplete: "organization" },
         ],
       },
       {
-        title: "Scope",
+        title: "Project",
         fields: [
-          { name: "type", label: "What do you need?", type: "radio", required: true, options: projectTypes },
-          {
-            name: "features",
-            label: "Features you'll want",
-            type: "checks",
-            options: [
-              "Contact or quote forms",
-              "Online booking",
-              "Online store / payments",
-              "Blog or news",
-              "Editable content (CMS)",
-              "English + French",
-              "Logins / accounts",
-              "Integrations (CRM, email, etc.)",
-            ],
-          },
-          { name: "pages", label: "Roughly how many pages?", type: "select", options: ["1", "2–5", "6–10", "10+", "Not sure"], cols: 1 },
           { name: "current", label: "Current website, if any", type: "url", placeholder: "https://", cols: 1 },
-        ],
-      },
-      {
-        title: "Budget",
-        fields: [
-          { name: "budget", label: "Budget", type: "select", options: budgets, required: true, cols: 1 },
-          { name: "timeline", label: "Timeline", type: "select", options: timelines, required: true, cols: 1 },
+          { name: "timeline", label: "When do you need it?", type: "select", options: timelines, cols: 1 },
           {
             name: "message",
-            label: "Tell me about the project",
+            label: "What should the site do for you?",
             type: "textarea",
             required: true,
             minLength: 10,
-            placeholder: "What are you building, who is it for, and what does success look like?",
+            placeholder: "e.g. Get more booking requests from local customers",
           },
         ],
       },
     ],
     review: true,
-    success: "Your quote request is in. I'll reply with questions or a proposal, usually within one business day.",
+    success: "Got it. I'll confirm your quote within one business day.",
   },
   {
     id: "hello",
     code: "TX-02",
     title: "Quick question",
-    blurb: "Not sure what you need yet? Just ask.",
+    blurb: "Just ask.",
     icon: "✦",
     steps: [
       {
@@ -88,7 +73,7 @@ export const FORMS = [
     id: "audit",
     code: "TX-03",
     title: "Website audit",
-    blurb: "An accessibility, speed and SEO check of a site you already have.",
+    blurb: "Speed, SEO and accessibility check.",
     icon: "◎",
     steps: [
       {
@@ -119,7 +104,7 @@ export const FORMS = [
     id: "call",
     code: "TX-04",
     title: "Discovery call",
-    blurb: "A free 30-minute chat about your goals.",
+    blurb: "Free 30-minute chat.",
     icon: "◐",
     steps: [
       {
@@ -145,7 +130,7 @@ export const FORMS = [
     id: "support",
     code: "TX-05",
     title: "Support & care",
-    blurb: "Fixes, updates or ongoing help for an existing site.",
+    blurb: "Fixes and updates for an existing site.",
     icon: "⬢",
     steps: [
       {

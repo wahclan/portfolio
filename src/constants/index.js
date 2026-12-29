@@ -27,13 +27,13 @@ export const profile = {
   huggingface: "https://huggingface.co/WAHCLAN",
 };
 
+// Top navigation tabs (each is its own page).
 export const navLinks = [
-  { id: "services", title: "Services" },
-  { id: "work", title: "Work" },
-  { id: "control", title: "Terminal" },
-  { id: "process", title: "Process" },
-  { id: "about", title: "About" },
-  { id: "faq", title: "FAQ" },
+  { path: "/", title: "Home" },
+  { path: "/work", title: "Work" },
+  { path: "/packages", title: "Packages" },
+  { path: "/about", title: "About" },
+  { path: "/contact", title: "Contact" },
 ];
 
 // Freelance offers. Set `from` to a price like "$1,500" to show "From $1,500"; null shows "Custom quote".
@@ -84,46 +84,34 @@ const services = [
 
 // Reasons to hire me, shown beside the services.
 const strengths = [
-  { title: "Accessible by default", text: "Every build targets WCAG 2.2 AA, so more people can use it and you meet AODA." },
-  { title: "IT background", text: "Six years in IT support and networking. I handle hosting, DNS, email and SSL, not just the code." },
-  { title: "Fast and lean", text: "Modern frameworks, optimized images and no plugin bloat, so pages load quickly on phones." },
-  { title: "You own everything", text: "Your code, domain and accounts stay in your name, with a handover doc at the end." },
+  { title: "Fast", text: "Pages that load in a blink on any phone." },
+  { title: "Accessible", text: "WCAG 2.2 AA, so every customer can use it." },
+  { title: "Handled", text: "Domain, hosting, email and SSL included." },
+  { title: "Yours", text: "Code and accounts stay in your name." },
 ];
 
 const processSteps = [
-  { step: "01", title: "Discover", text: "A short call about your goals, audience, content and budget. You get a written scope and quote." },
-  { step: "02", title: "Design", text: "Wireframes, then a visual design you can click through and comment on before any build." },
-  { step: "03", title: "Build", text: "Development on a private preview link that updates as I go, so there are no surprises." },
-  { step: "04", title: "Launch", text: "Accessibility, speed and SEO checks, then domain, DNS, SSL and analytics set up for go-live." },
-  { step: "05", title: "Support", text: "Two weeks of fixes after launch, a handover doc, and optional monthly care if you want it." },
+  { step: "01", title: "Discover", text: "A 30-minute call and a fixed quote." },
+  { step: "02", title: "Design", text: "Click-through mockups before any code." },
+  { step: "03", title: "Build", text: "A live preview link from week one." },
+  { step: "04", title: "Launch", text: "Speed, SEO and accessibility checks, then go live." },
+  { step: "05", title: "Care", text: "Optional monthly plan keeps it fresh." },
 ];
 
 const caseStudy = {
   client: "Firetronics",
   url: "https://firetronics.ca",
-  title: "Rebuilding a fire & security company's website for speed and accessibility",
-  summary:
-    "Firetronics is an Ontario fire-protection, security and ULC-monitoring company. Its site ran on static HTML, Bootstrap, jQuery and a PHP mail script.",
-  challenge: [
-    "Legacy stack that was hard to update",
-    "Contact form bug meant every submission returned an HTTP 400 error",
-    "Accessibility issues: low contrast, hover-only menus, unlabeled form fields",
-  ],
-  approach: [
-    "Rebuilt all 10 pages in Next.js 14, TypeScript and Tailwind CSS",
-    "Moved every page's content into one data file so updates are one edit",
-    "Replaced the PHP mailer with a server-side contact API",
-    "Ran a full WCAG 2.2 AA remediation pass, criterion by criterion",
-  ],
+  title: "A faster, accessible site for a fire & security company",
+  summary: "Rebuilt a legacy jQuery and PHP site in Next.js and brought it to WCAG 2.2 AA.",
+  challenge: ["Hard-to-update legacy stack", "Contact form failing on every submit", "Low contrast and keyboard traps"],
+  approach: ["Rebuilt 10 pages in Next.js + Tailwind", "One data file for all content", "New server-side contact API", "Full WCAG 2.2 AA pass"],
   results: [
     { value: "10", label: "pages rebuilt" },
-    { value: "7.0:1", label: "brand-red contrast on white" },
-    { value: "2.2 AA", label: "WCAG target met" },
-    { value: "0", label: "broken form submissions" },
+    { value: "2.2 AA", label: "WCAG level met" },
+    { value: "7.0:1", label: "brand contrast" },
+    { value: "0", label: "lost enquiries" },
   ],
-  stack: ["Next.js 14", "TypeScript", "Tailwind CSS", "Nodemailer", "Vercel"],
-  before: ["Static HTML", "Bootstrap", "jQuery plugins", "PHP mail script"],
-  after: ["Next.js 14 App Router", "Tailwind CSS", "TypeScript components", "Server-side contact API"],
+  stack: ["Next.js 14", "TypeScript", "Tailwind CSS", "Vercel"],
 };
 
 const projectFilters = [
@@ -137,27 +125,27 @@ const projectFilters = [
 const faqs = [
   {
     q: "How much does a website cost?",
-    a: "It depends on the number of pages, features and how much content you already have. After a short call I send a fixed quote, so you know the full price before any work starts.",
+    a: "Most projects fit one of the packages. After a short call you get a fixed quote, so the price never surprises you.",
   },
   {
-    q: "How long does a project take?",
-    a: "A landing page usually takes one to two weeks, and a multi-page business site three to six. Web apps depend on scope; I'll give you a timeline with the quote.",
+    q: "What does the monthly care plan cover?",
+    a: "Hosting and security monitoring, updates, backups and a set amount of edits each month. It's optional and you can cancel any time.",
   },
   {
-    q: "Will I be able to update the site myself?",
-    a: "Yes. I can set up a content editor for pages that change often, or keep content in simple files. Either way you get a short guide at handover.",
+    q: "How long does it take?",
+    a: "Launch: 1–2 weeks. Business: 3–5 weeks. Growth: 6–10 weeks, depending on scope.",
   },
   {
-    q: "Do you handle hosting, domains and email?",
-    a: "Yes. With my IT background I set up hosting, DNS, SSL and business email, and I can move an existing domain without downtime.",
+    q: "Can I update the site myself?",
+    a: "Yes. Business and Growth include a simple editor and a short handover guide.",
   },
   {
-    q: "What does accessible mean, and do I need it?",
-    a: "It means people using keyboards, screen readers or magnification can use your site. Ontario's AODA requires it for many organizations, and it also helps SEO and conversions.",
+    q: "Do you handle domains and email?",
+    a: "Yes. Domain, DNS, SSL and business email are set up for you.",
   },
   {
-    q: "Do you work with clients outside Durham Region?",
-    a: "Yes. I'm based in Durham Region and happy to meet locally across the GTA, and I work remotely with clients anywhere.",
+    q: "Do you work outside Durham Region?",
+    a: "Yes. I meet locally across the GTA and work remotely with clients anywhere.",
   },
 ];
 

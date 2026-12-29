@@ -219,13 +219,13 @@ const skyFragment = (octaves) => /* glsl */ `
 
     // Big Bang: one soft flash (kept well below full white).
     float fl = exp(-pow(t - T_BANG, 2.0) * 5.0) * step(T_BANG - 0.4, t);
-    col += vec3(1.0, 0.88, 0.75) * fl * 0.5 * exp(-r * r * 1.8);
+    col += vec3(1.0, 0.88, 0.75) * fl * 0.28 * exp(-r * r * 1.8);
 
     // Cooling plasma: an orange glow that reddens and fades (the afterglow we still see as the CMB).
     float cmb = smoothstep(T_BANG, T_BANG + 0.8, t) * (1.0 - smoothstep(T_BANG + 3.0, T_COOL + 1.0, t));
     vec3 cmbCol = mix(vec3(1.0, 0.55, 0.25), vec3(0.45, 0.12, 0.2), smoothstep(T_BANG + 1.0, T_COOL, t));
     float mottle = 0.55 + 0.45 * fbm(p * 4.0 + t * 0.08);
-    col += cmbCol * cmb * 0.32 * mottle * exp(-r * r * 0.9);
+    col += cmbCol * cmb * 0.24 * mottle * exp(-r * r * 0.9);
 
     // Black hole era: an accretion ring around a dark core, then evaporation.
     float bh = smoothstep(T_BH, T_BH + 1.5, t) * (1.0 - smoothstep(T_EVAP - 0.6, T_EVAP, t));
@@ -260,7 +260,7 @@ const skyFragment = (octaves) => /* glsl */ `
       float density = smoothstep(0.2, 0.82, n1) * (1.0 - dust * 0.7) * heart;
       // keep the hero text side calmer on wide screens
       float side = mix(1.0, mix(0.4, 1.0, smoothstep(-0.35, 0.45, p.x)), uLeftDim);
-      col += nc * density * neb * 0.9 * side * (1.0 - uCrunch);
+      col += nc * density * neb * 0.75 * side * (1.0 - uCrunch);
 
       // newborn stars twinkling inside the clouds
       vec2 g = vUv * vec2(uAspect, 1.0) * 140.0;
@@ -390,7 +390,7 @@ const Backdrop = ({ count }) => {
   };
   useFrame((_, dt) => {
     const { local: t, crunch } = cycleState(cosmos.t);
-    if (ref.current && !cosmos.frozen && !cosmos.paused) ref.current.rotation.y += Math.min(dt, 0.05) * 0.004;
+    if (ref.current && !cosmos.frozen && !cosmos.paused && !cosmos.routePaused) ref.current.rotation.y += Math.min(dt, 0.05) * 0.004;
     if (mat.current) {
       const on = ss(T.stars, T.form + 2, t) * (1 - 0.8 * ss(T.decay, T.evaporate, t)) + 0.8 * ss(T.nebula, T.end, t);
       mat.current.opacity = Math.min(on, 0.85) * (1 - crunch);
@@ -419,7 +419,7 @@ const Clock = ({ animate }) => {
     };
   }, [animate]);
   useFrame((_, dt) => {
-    if (animate && !cosmos.hold && !cosmos.paused) cosmos.t += Math.min(dt, 0.05);
+    if (animate && !cosmos.hold && !cosmos.paused && !cosmos.routePaused) cosmos.t += Math.min(dt, 0.05);
   });
   return null;
 };

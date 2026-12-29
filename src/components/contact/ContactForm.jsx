@@ -4,6 +4,9 @@ import emailjs from "@emailjs/browser";
 
 import { profile } from "../../constants";
 import { load, remove, save } from "../../lib/storage";
+import OfferField, { EstimateBar, offerSummary } from "./OfferFields";
+
+const OFFER_TYPES = ["package", "care", "addons"];
 
 const env = {
   service: import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
@@ -19,7 +22,13 @@ const todayISO = () => {
 
 const emptyFor = (form) => {
   const v = { _hp: "" };
-  form.steps.forEach((s) => s.fields.forEach((f) => (v[f.name] = f.type === "checks" ? [] : "")));
+  form.steps.forEach((s) =>
+    s.fields.forEach((f) => {
+      v[f.name] = f.type === "checks" || f.type === "addons" ? [] : "";
+      if (f.type === "addons") v.extraPages = "1";
+      if (f.type === "care") v.care = "none";
+    })
+  );
   return v;
 };
 
@@ -27,7 +36,8 @@ const validateField = (f, value) => {
   const empty = Array.isArray(value) ? value.length === 0 : !String(value || "").trim();
   if (f.required && empty) {
     if (f.type === "checks") return `Choose at least one option for "${f.label}".`;
-    if (f.type === "radio" || f.type === "select") return `Choose an option for "${f.label}".`;
+    if (f.type === "package") return "Choose a package (or Custom).";
+    if (f.type === "radio" || f.type === "select" || f.type === "care") return `Choose an option for "${f.label}".`;
     return `Fill in "${f.label}".`;
   }
   if (empty) return null;
@@ -40,13 +50,17 @@ const validateField = (f, value) => {
 };
 
 const summarize = (form, values) =>
-  form.steps
-    .flatMap((s) => s.fields)
-    .map((f) => {
-      const v = values[f.name];
-      const text = Array.isArray(v) ? v.join(", ") : v;
-      return text ? `${f.label}: ${text}` : null;
-    })
+  [
+    ...offerSummary(values),
+    ...form.steps
+      .flatMap((s) => s.fields)
+      .filter((f) => !OFFER_TYPES.includes(f.type))
+      .map((f) => {
+        const v = values[f.name];
+        const text = Array.isArray(v) ? v.join(", ") : v;
+        return text ? `${f.label}: ${text}` : null;
+      }),
+  ]
     .filter(Boolean)
     .join("\n");
 
@@ -54,9 +68,14 @@ const ticketId = (code) => `${code}-${Date.now().toString(36).slice(-4).toUpperC
 
 /* ---------- field renderer ---------- */
 
-const Field = ({ field: f, formId, value, error, onChange }) => {
+const Field = ({ field: f, formId, value, values, error, onChange }) => {
   const id = `${formId}-${f.name}`;
   const describedBy = [f.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  if (OFFER_TYPES.includes(f.type)) {
+    return (
+      <OfferField field={f} formId={formId} value={value} values={values} error={error} describedBy={describedBy} onChange={onChange} />
+    );
+  }
   const label = (
     <>
       {f.label} {!f.required && <span className='font-normal text-muted'>(optional)</span>}
@@ -303,11 +322,11 @@ const ContactForm = ({ form, prefill }) => {
   if (status === "sent") {
     return (
       <div className='py-12 text-center'>
-        <div aria-hidden='true' className='mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-ok/50 shadow-[0_0_40px_rgba(92,242,166,.35)]'>
+        <div aria-hidden='true' className='mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-ok/50 '>
           <span className='text-[34px] text-ok'>✓</span>
         </div>
-        <p className='hud-label mt-6'>Transmission received{ticket && ` · ${ticket}`}</p>
-        <h3 ref={headingRef} tabIndex={-1} className='mt-3 font-display text-[26px] text-ink outline-none'>
+        <p className='eyebrow mt-6'>Sent{ticket && ` · ${ticket}`}</p>
+        <h3 ref={headingRef} tabIndex={-1} className='mt-3 text-[26px] font-semibold text-ink outline-none'>
           Message sent
         </h3>
         <p className='mx-auto mt-3 max-w-md text-muted' role='status'>
@@ -324,8 +343,7 @@ const ContactForm = ({ form, prefill }) => {
     <form noValidate onSubmit={onSubmit} aria-labelledby={`${form.id}-title`} className='grid gap-6'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div>
-          <p className='font-mono text-[11px] tracking-[0.2em] text-cyan'>{form.code}</p>
-          <h3 id={`${form.id}-title`} className='mt-1 font-display text-[24px] text-ink'>
+          <h3 id={`${form.id}-title`} className='mt-1 text-[22px] font-semibold text-ink'>
             {form.title}
           </h3>
         </div>
@@ -382,17 +400,34 @@ const ContactForm = ({ form, prefill }) => {
       <AnimatePresence mode='wait' initial={false}>
         <motion.div
           key={step}
-          initial={{ opacity: 0, x: 24 }}
+          initial={{ opacity: 0, x: 10 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
+          exit={{ opacity: 0, x: -10 }}
           transition={{ duration: 0.22 }}
         >
           {isReview ? (
             <div className='rounded-2xl border border-line bg-void/60 p-5'>
               <p className='font-mono text-[12px] uppercase tracking-[0.2em] text-cyan'>Review your brief</p>
+              {values.package && (
+                <div className='mt-4'>
+                  <EstimateBar values={values} />
+                </div>
+              )}
               <dl className='mt-4 grid gap-3 sm:grid-cols-2'>
+                {offerSummary(values)
+                  .filter((l) => !l.startsWith("Estimate"))
+                  .map((line) => {
+                    const [k, ...v] = line.split(": ");
+                    return (
+                      <div key={k}>
+                        <dt className='text-[12px] text-muted'>{k}</dt>
+                        <dd className='mt-0.5 text-[15px] text-ink'>{v.join(": ")}</dd>
+                      </div>
+                    );
+                  })}
                 {form.steps
                   .flatMap((s) => s.fields)
+                  .filter((f) => !OFFER_TYPES.includes(f.type))
                   .filter((f) => (Array.isArray(values[f.name]) ? values[f.name].length : values[f.name]))
                   .map((f) => (
                     <div key={f.name} className={f.type === "textarea" ? "sm:col-span-2" : ""}>
@@ -410,8 +445,21 @@ const ContactForm = ({ form, prefill }) => {
           ) : (
             <div className='grid gap-6 sm:grid-cols-2'>
               {fields.map((f) => (
-                <Field key={f.name} field={f} formId={form.id} value={values[f.name]} error={errors[f.name]} onChange={onChange} />
+                <Field
+                  key={f.name}
+                  field={f}
+                  formId={form.id}
+                  value={values[f.name]}
+                  values={values}
+                  error={errors[f.name]}
+                  onChange={onChange}
+                />
               ))}
+              {fields.some((f) => f.type === "package") && (
+                <div className='sm:col-span-2'>
+                  <EstimateBar values={values} />
+                </div>
+              )}
             </div>
           )}
         </motion.div>

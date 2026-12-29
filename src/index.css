@@ -365,7 +365,7 @@ details > summary::-webkit-details-marker {
   border-radius: 9999px;
   overflow: hidden;
   transition: box-shadow 0.35s ease, transform 0.35s ease;
-  box-shadow: 0 0 18px rgba(157, 123, 255, 0.35), 0 0 42px rgba(92, 225, 255, 0.15);
+  box-shadow: 0 0 14px rgba(157, 123, 255, 0.25);
 }
 /* orbiting rainbow rim */
 .cosmic-btn::before {
@@ -382,7 +382,7 @@ details > summary::-webkit-details-marker {
     #ffc56b,
     #5ce1ff
   );
-  animation: cosmic-spin 5s linear infinite;
+  animation: cosmic-spin 12s linear infinite;
 }
 /* deep-space interior */
 .cosmic-btn::after {
@@ -423,7 +423,6 @@ details > summary::-webkit-details-marker {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: shimmer 7s linear infinite;
   text-shadow: none;
 }
 .cosmic-ripple {
@@ -469,4 +468,34 @@ details > summary::-webkit-details-marker {
   .cosmic-ripple {
     animation: none !important;
   }
+}
+
+/* ---------- v4: calm marketing layer ---------- */
+.eyebrow {
+  @apply font-mono text-[12px] uppercase tracking-[0.2em] text-cyan;
+}
+.card {
+  @apply rounded-2xl border border-line bg-panel/70 backdrop-blur-sm;
+}
+.card-lift {
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  border-color: rgba(92, 225, 255, 0.35);
+}
+.price {
+  font-variant-numeric: tabular-nums;
+}
+.btn-primary {
+  background: #5ce1ff;
+  box-shadow: none;
+}
+.btn-primary:hover {
+  background: #8ae9ff;
+  filter: none;
+  transform: none;
+}
+.chip {
+  @apply text-[13px];
 }

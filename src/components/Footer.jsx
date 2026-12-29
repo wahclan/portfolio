@@ -1,70 +1,62 @@
+import { Link } from "react-router-dom";
+
 import { navLinks, profile } from "../constants";
-import { openContactForm } from "../utils/prefill";
-import { FORMS } from "./contact/forms";
+import { packages } from "../constants/offer";
 import Logo from "./ui/Logo";
 
 const Footer = () => (
-  <footer className='relative overflow-hidden border-t border-line bg-space/70 backdrop-blur'>
-    <div className='container-x grid gap-10 py-16 md:grid-cols-[1.3fr_1fr_1fr_1fr]'>
+  <footer className='relative border-t border-line bg-space/80 backdrop-blur'>
+    <div className='container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]'>
       <div>
         <div className='flex items-center gap-3'>
           <Logo />
           <span className='font-semibold text-ink'>{profile.name}</span>
         </div>
-        <p className='mt-4 max-w-sm text-[15px] leading-[1.7] text-muted'>
-          Freelance web developer in {profile.location}. Fast, accessible websites and web apps, with the IT side
-          handled.
-        </p>
-        {profile.available && (
-          <p className='mt-5 inline-flex items-center gap-2 font-mono text-[12px] text-ok'>
-            <span aria-hidden='true' className='h-2 w-2 rounded-full bg-ok animate-pulse-dot' />
-            {profile.availability}
-          </p>
-        )}
+        <p className='mt-4 max-w-xs text-[15px] leading-[1.6] text-muted'>Fast, accessible websites for growing businesses.</p>
+        <Link to='/contact' className='btn-primary mt-6 !py-2 text-[14px]'>
+          Start a project
+        </Link>
       </div>
       <nav aria-label='Footer'>
-        <h2 className='font-mono text-[12px] uppercase tracking-[0.2em] text-cyan'>Navigate</h2>
-        <ul className='mt-4 space-y-2'>
+        <h2 className='text-[14px] font-semibold text-ink'>Pages</h2>
+        <ul className='mt-4 space-y-2 text-[15px]'>
           {navLinks.map((n) => (
-            <li key={n.id}>
-              <a href={`#${n.id}`} className='text-muted hover:text-ink'>
+            <li key={n.path}>
+              <Link to={n.path} className='text-muted hover:text-ink'>
                 {n.title}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
       </nav>
       <div>
-        <h2 className='font-mono text-[12px] uppercase tracking-[0.2em] text-cyan'>Get in touch</h2>
-        <ul className='mt-4 space-y-2'>
-          {FORMS.map((f) => (
-            <li key={f.id}>
-              <a
-                href={`#contact/${f.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  openContactForm(f.id);
-                }}
-                className='text-muted hover:text-ink'
-              >
-                {f.title}
-              </a>
+        <h2 className='text-[14px] font-semibold text-ink'>Packages</h2>
+        <ul className='mt-4 space-y-2 text-[15px]'>
+          {packages.map((p) => (
+            <li key={p.id}>
+              <Link to={`/contact?form=quote&package=${p.id}`} className='text-muted hover:text-ink'>
+                {p.name}
+              </Link>
             </li>
           ))}
+          <li>
+            <Link to='/packages#care' className='text-muted hover:text-ink'>
+              Care plans
+            </Link>
+          </li>
         </ul>
       </div>
       <div>
-        <h2 className='font-mono text-[12px] uppercase tracking-[0.2em] text-cyan'>Elsewhere</h2>
-        <ul className='mt-4 space-y-2'>
+        <h2 className='text-[14px] font-semibold text-ink'>Connect</h2>
+        <ul className='mt-4 space-y-2 text-[15px]'>
           <li>
-            <a href={`mailto:${profile.email}`} className='text-muted hover:text-ink [overflow-wrap:anywhere]'>
+            <a href={`mailto:${profile.email}`} className='text-muted hover:text-ink'>
               Email
             </a>
           </li>
           {[
             ["LinkedIn", profile.linkedin],
             ["GitHub", profile.github],
-            ["Hugging Face", profile.huggingface],
           ].map(([l, h]) => (
             <li key={l}>
               <a href={h} target='_blank' rel='noopener noreferrer' className='text-muted hover:text-ink'>
@@ -76,25 +68,11 @@ const Footer = () => (
         </ul>
       </div>
     </div>
-
-    <p
-      aria-hidden='true'
-      className='outline-text pointer-events-none select-none whitespace-nowrap px-4 text-center font-display text-[17vw] leading-[0.8] tracking-tight'
-    >
-      SAMIR.DEV
-    </p>
-
-    <div className='container-x flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 font-mono text-[12px] text-muted'>
+    <div className='container-x flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 text-[13px] text-muted'>
       <p>
-        © {new Date().getFullYear()} {profile.name} · Built from scratch with React, Three.js and GLSL
+        © {new Date().getFullYear()} {profile.name} · {profile.location}
       </p>
-      <p>
-        <kbd className='rounded border border-line px-1.5 py-0.5'>Ctrl</kbd> + <kbd className='rounded border border-line px-1.5 py-0.5'>K</kbd> to
-        jump anywhere
-      </p>
-      <a href='#top' className='hover:text-ink'>
-        Return to launch ↑
-      </a>
+      <p>Prices in CAD</p>
     </div>
   </footer>
 );

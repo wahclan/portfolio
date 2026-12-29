@@ -55,6 +55,7 @@ export const cosmos = {
   frozen: false, // still image: the device asks for reduced motion and the visitor hasn't pressed Play
   hold: false, // paused while the boot screen covers the page
   paused: false, // the visitor pressed Pause
+  routePaused: false, // held still on pages other than Home, to keep them calm
   status: "loading", // loading | running | still | no-webgl
   replay() {
     this.t = 0;

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import Starfield from "../ui/Starfield";
 import { useMediaQuery, useReducedMotion } from "../../lib/hooks";
@@ -47,14 +48,19 @@ const Universe = () => {
     return () => clearTimeout(id);
   }, []);
 
-  // Dim the galaxy once you scroll past the hero so body text stays easy to read.
+  // Keep the universe quiet behind content: only the top of the home page shows it brightly.
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+  useEffect(() => {
+    cosmos.routePaused = !isHome; // only the home page has a moving background
+  }, [isHome]);
   useEffect(() => {
     let raf;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const t = Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
-        if (veil.current) veil.current.style.opacity = String(t * 0.62);
+        const t = isHome ? Math.min(window.scrollY / (window.innerHeight * 0.8), 1) : 1;
+        if (veil.current) veil.current.style.opacity = String(0.22 + t * 0.53);
       });
     };
     onScroll();
@@ -63,7 +69,7 @@ const Universe = () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     const saveData = navigator.connection && navigator.connection.saveData;
@@ -95,7 +101,7 @@ const Universe = () => {
         </div>
       )}
       {/* legibility veils */}
-      <div ref={veil} className='absolute inset-0 bg-space' style={{ opacity: 0 }} />
+      <div ref={veil} className='absolute inset-0 bg-space transition-opacity duration-700' style={{ opacity: 0.22 }} />
       <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(4,5,13,0.75)_100%)]' />
       <div className='absolute inset-0 bg-gradient-to-b from-space/10 via-transparent to-space/40' />
     </div>

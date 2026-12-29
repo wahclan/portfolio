@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import { navLinks, profile } from "../constants";
-import { openContactForm } from "../utils/prefill";
+import { packages } from "../constants/offer";
 import { FORMS } from "./contact/forms";
 
 // Ctrl/Cmd + K: jump to any section, copy the email address, or open a profile.
@@ -11,12 +13,13 @@ const CommandPalette = ({ open, onClose }) => {
   const inputRef = useRef(null);
   const returnFocus = useRef(null);
 
+  const navigate = useNavigate();
   const actions = useMemo(
     () => [
-      ...FORMS.map((f) => ({ label: `Open form: ${f.title}`, hint: f.code, run: () => openContactForm(f.id) })),
-      ...navLinks.map((n) => ({ label: `Go to ${n.title}`, hint: "Section", run: () => go(n.id) })),
-      { label: "Go to Contact", hint: "Section", run: () => go("contact") },
-      { label: "Open the terminal", hint: "Mission control", run: () => { go("control"); setTimeout(() => document.getElementById("term-input")?.focus(), 500); } },
+      ...navLinks.map((n) => ({ label: `Go to ${n.title}`, hint: "Page", run: () => navigate(n.path) })),
+      ...packages.map((p) => ({ label: `Get a quote: ${p.name} package`, hint: "Contact", run: () => navigate(`/contact?form=quote&package=${p.id}`) })),
+      ...FORMS.filter((f) => f.id !== "quote").map((f) => ({ label: `Contact: ${f.title}`, hint: "Form", run: () => navigate(`/contact?form=${f.id}`) })),
+      { label: "Open the terminal", hint: "About", run: () => navigate("/about#playground") },
       {
         label: "Copy email address",
         hint: profile.email,
@@ -35,18 +38,8 @@ const CommandPalette = ({ open, onClose }) => {
       { label: "Open GitHub", hint: "New tab", run: () => window.open(profile.github, "_blank", "noopener") },
       { label: "Back to top", hint: "Scroll", run: () => window.scrollTo({ top: 0 }) },
     ],
-    []
+    [navigate]
   );
-
-  function go(id) {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView();
-      const target = el.querySelector("h2, h1") || el;
-      target.setAttribute("tabindex", "-1");
-      target.focus({ preventScroll: true });
-    }
-  }
 
   const results = actions.filter((a) => a.label.toLowerCase().includes(query.trim().toLowerCase()));
 
@@ -96,7 +89,7 @@ const CommandPalette = ({ open, onClose }) => {
         role='dialog'
         aria-modal='true'
         aria-label='Command menu'
-        className='glass hud-frame relative w-full max-w-xl rounded-2xl shadow-glow-violet'
+        className='card relative w-full max-w-xl bg-space/95'
       >
         <div className='flex items-center gap-3 border-b border-line px-4'>
           <span className='font-mono text-cyan' aria-hidden='true'>&gt;</span>
